@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}仪表板 - 简事{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <h1 class="text-2xl font-bold mb-6 text-warm">今日待办</h1>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white p-6 rounded-lg shadow text-center">
+            <h3 class="text-lg font-medium text-gray-600 mb-2">总任务数</h3>
+            <p class="text-3xl font-bold text-warm">{{ total_tasks }}</p>
+        </div>
+        
+        <div class="bg-white p-6 rounded-lg shadow text-center">
+            <h3 class="text-lg font-medium text-gray-600 mb-2">待办任务</h3>
+            <p class="text-3xl font-bold text-yellow-500">{{ todo_tasks }}</p>
+        </div>
+        
+        <div class="bg-white p-6 rounded-lg shadow text-center">
+            <h3 class="text-lg font-medium text-gray-600 mb-2">进行中</h3>
+            <p class="text-3xl font-bold text-blue-500">{{ doing_tasks }}</p>
+        </div>
+    </div>
+    
+    <div class="bg-white p-6 rounded-lg shadow mb-8">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold text-gray-800">最近任务</h2>
+            <a href="{{ url_for('main.tasks') }}" class="text-warm hover:underline">查看全部</a>
+        </div>
+        
+        {% if recent_tasks %}
+        <ul class="space-y-3">
+            {% for task in recent_tasks %}
+            <li class="border-b pb-3 last:border-0 last:pb-0">
+                <div class="flex justify-between">
+                    <h3 class="font-medium">{{ task.title }}</h3>
+                    <span class="text-sm {% if task.status == 'todo' %}text-yellow-500{% elif task.status == 'doing' %}text-blue-500{% elif task.status == 'done' %}text-green-500{% endif %}">
+                        {% if task.status == 'todo' %}待办{% elif task.status == 'doing' %}进行中{% elif task.status == 'done' %}已完成{% endif %}
+                    </span>
+                </div>
+                <p class="text-gray-600 text-sm mt-1">{{ task.description[:100] }}{% if task.description|length > 100 %}...{% endif %}</p>
+                <div class="text-xs text-gray-500 mt-2">
+                    {% if task.due_date %}截止: {{ task.due_date.strftime('%Y-%m-%d') }}{% endif %}
+                    <span class="ml-2">优先级: {{ task.priority }}</span>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-gray-500 text-center py-4">暂无任务，<a href="{{ url_for('main.create_task') }}" class="text-warm hover:underline">创建第一个任务</a></p>
+        {% endif %}
+    </div>
+    
+    <div class="text-center">
+        <a href="{{ url_for('main.create_task') }}" class="inline-block bg-warm hover:bg-opacity-90 text-white font-bold py-3 px-6 rounded-md transition duration-200">
+            创建新任务
+        </a>
+    </div>
+</div>
+{% endblock %}

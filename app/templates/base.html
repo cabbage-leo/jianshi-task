@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}简事 - 个人任务管理系统{% endblock %}</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 自定义样式 -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background-color: #F2EFE9;
+        }
+        
+        .bg-warm {
+            background-color: #BFA695;
+        }
+        
+        .bg-warm-dark {
+            background-color: #594B42;
+        }
+        
+        .text-warm {
+            color: #BFA695;
+        }
+        
+        .sidebar {
+            min-height: calc(100vh - 4rem);
+        }
+        
+        .task-card {
+            transition: transform 0.2s;
+        }
+        
+        .task-card:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- 导航栏 -->
+    <nav class="bg-warm text-white p-4 shadow-md">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <h1 class="text-xl font-bold">简事</h1>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                {% if current_user.is_authenticated %}
+                    <span class="hidden md:inline">你好，{{ current_user.username }}</span>
+                    <a href="{{ url_for('main.dashboard') }}" class="hover:underline">仪表板</a>
+                    <a href="{{ url_for('main.tasks') }}" class="hover:underline">我的任务</a>
+                    <a href="{{ url_for('auth.logout') }}" class="bg-warm-dark px-4 py-1 rounded hover:bg-opacity-80">登出</a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="hover:underline">登录</a>
+                    <a href="{{ url_for('auth.register') }}" class="bg-warm-dark px-4 py-1 rounded hover:bg-opacity-80">注册</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash 消息 -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container mx-auto mt-4 px-4">
+                {% for category, message in messages %}
+                    <div class="p-4 mb-2 rounded-lg border-l-4 
+                        {% if category == 'error' %}bg-red-100 border-red-500 text-red-700
+                        {% elif category == 'success' %}bg-green-100 border-green-500 text-green-700
+                        {% elif category == 'info' %}bg-blue-100 border-blue-500 text-blue-700
+                        {% else %}bg-yellow-100 border-yellow-500 text-yellow-700{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- 主要内容区域 -->
+    <div class="flex-1 container mx-auto px-4 py-6 flex">
+        <!-- 侧边栏 -->
+        <aside class="w-64 pr-6 pt-6 hidden md:block">
+            <div class="bg-white p-4 rounded-lg shadow sidebar">
+                <h2 class="font-bold text-lg mb-4 text-center text-warm">任务管理</h2>
+                {% if current_user.is_authenticated %}
+                <ul class="space-y-2">
+                    <li>
+                        <a href="{{ url_for('main.dashboard') }}" 
+                           class="block p-2 rounded hover:bg-warm hover:text-white {% if request.endpoint == 'main.dashboard' %}bg-warm text-white{% endif %}">
+                            仪表板
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('main.tasks') }}" 
+                           class="block p-2 rounded hover:bg-warm hover:text-white {% if request.endpoint == 'main.tasks' %}bg-warm text-white{% endif %}">
+                            所有任务
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('main.create_task') }}" 
+                           class="block p-2 rounded hover:bg-warm hover:text-white {% if request.endpoint == 'main.create_task' %}bg-warm text-white{% endif %}">
+                            创建任务
+                        </a>
+                    </li>
+                </ul>
+                
+                <div class="mt-8">
+                    <h3 class="font-semibold mb-2">任务状态</h3>
+                    <ul class="space-y-1">
+                        <li>
+                            <a href="{{ url_for('main.tasks', status='todo') }}" 
+                               class="block p-2 text-sm rounded hover:bg-gray-100">
+                                待办 ({{ current_user.tasks | selectattr('status', 'equalto', 'todo') | list | count }})
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('main.tasks', status='doing') }}" 
+                               class="block p-2 text-sm rounded hover:bg-gray-100">
+                                进行中 ({{ current_user.tasks | selectattr('status', 'equalto', 'doing') | list | count }})
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('main.tasks', status='done') }}" 
+                               class="block p-2 text-sm rounded hover:bg-gray-100">
+                                已完成 ({{ current_user.tasks | selectattr('status', 'equalto', 'done') | list | count }})
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                {% else %}
+                <p class="text-gray-500 text-center py-6">请先登录以查看任务</p>
+                {% endif %}
+            </div>
+        </aside>
+
+        <!-- 内容主体 -->
+        <main class="flex-1">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="bg-warm-dark text-white py-6 mt-auto">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; 2026 简事 - 个人任务管理系统。让生活更有序，让工作更高效。</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // 移动设备侧边栏切换功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuToggle = document.getElementById('menu-toggle');
+            const sidebar = document.getElementById('sidebar');
+            
+            if (menuToggle && sidebar) {
+                menuToggle.addEventListener('click', function() {
+                    sidebar.classList.toggle('hidden');
+                });
+            }
+        });
+    </script>
+</body>
+</html>
