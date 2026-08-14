@@ -1,0 +1,26 @@
+# 忽略所有 __pycache__ 文件夹
+__pycache__/
+
+# 忽略所有编译后的 .pyc 文件
+*.pyc
+
+# Python 缓存文件
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 虚拟环境（这是你最想屏蔽的）
+venv/
+env/
+.venv/
+ENV/
+
+# IDE 配置文件（VS Code, PyCharm 等）
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 系统垃圾文件
+.DS_Store
+Thumbs.db

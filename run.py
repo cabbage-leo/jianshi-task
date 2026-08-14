@@ -1,3 +1,4 @@
+
 from app import create_app
 
 # 创建Flask应用实例
